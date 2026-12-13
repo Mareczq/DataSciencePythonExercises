@@ -1,15 +1,9 @@
 def average_age(records):
-    """Średni wiek z listy słowników {'name': ..., 'age': ...}.
-
-    Pusta lista -> ValueError (zamiast niejasnego ZeroDivisionError).
-    """
+    # BŁĄD z oryginału: było len(record) (liczba kluczy ostatniego słownika),
+    # a ma być len(records) (liczba rekordów). Pusta lista -> ValueError.
     if not records:
-        raise ValueError('records nie może być puste')
-    total = 0
-    for record in records:
-        total += record['age']
-    # BŁĄD z oryginału: było len(record) (długość OSTATNIEGO słownika = liczba
-    # jego kluczy), a ma być len(records) (liczba rekordów).
+        raise ValueError("Lista rekordów jest pusta, nie można policzyć średniego wieku.")
+    total = sum(record["age"] for record in records)
     return total / len(records)
 
 

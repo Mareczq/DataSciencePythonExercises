@@ -17,32 +17,37 @@ def basic_report(df: pd.DataFrame, target: str = 'churned') -> dict:
     }
 
 
-def missing_by_column(df: pd.DataFrame) -> dict:
-    """Braki danych w podziale na kolumny (tylko kolumny, w których występują)."""
-    missing = df.isna().sum()
-    return {col: int(n) for col, n in missing.items() if n > 0}
+def missing_by_column(df):
+    counts = df.isna().sum()
+    return {col: int(n) for col, n in counts.items() if n > 0}
 
 
-def most_missing_column(df: pd.DataFrame):
-    """Kolumna z największą liczbą braków danych: (nazwa, liczba) albo None, gdy braków nie ma."""
+def most_missing_column(df):
     missing = missing_by_column(df)
     if not missing:
         return None
-    name = max(missing, key=missing.get)
-    return name, missing[name]
+    return max(missing.items(), key=lambda item: item[1])
 
 
-def churn_rate_by(df: pd.DataFrame, column: str, target: str = 'churned') -> dict:
-    """Odsetek churnu (0-1) w grupach wyznaczonych przez `column`."""
-    if column not in df.columns or target not in df.columns:
+def churn_rate_by(df, column):
+    if column not in df.columns:
         return {}
-    return df.groupby(column)[target].mean().round(3).to_dict()
+    rates = df.groupby(column)["churned"].mean().round(3)
+    return rates.to_dict()
 
 
-def numeric_summary(df: pd.DataFrame) -> dict:
-    """Średnia, mediana i odchylenie standardowe kolumn liczbowych (bez id i celu)."""
-    numeric = df.select_dtypes('number').drop(columns=['customer_id', 'churned'], errors='ignore')
-    return numeric.agg(['mean', 'median', 'std']).round(2).to_dict()
+def numeric_summary(df):
+    cols = df.select_dtypes(include="number").drop(
+        columns=["customer_id", "churned"], errors="ignore"
+    )
+    return {
+        col: {
+            "mean": round(float(cols[col].mean()), 2),
+            "median": round(float(cols[col].median()), 2),
+            "std": round(float(cols[col].std()), 2),
+        }
+        for col in cols.columns
+    }
 
 
 def extended_report(df: pd.DataFrame, target: str = 'churned') -> dict:
@@ -51,8 +56,8 @@ def extended_report(df: pd.DataFrame, target: str = 'churned') -> dict:
     report['most_missing_column'] = most_missing_column(df)
     if target in df.columns:
         report['churn_rate'] = round(float(df[target].mean()), 3)
-        report['churn_rate_by_contract'] = churn_rate_by(df, 'contract', target)
-        report['churn_rate_by_internet'] = churn_rate_by(df, 'internet', target)
+        report['churn_rate_by_contract'] = churn_rate_by(df, 'contract')
+        report['churn_rate_by_internet'] = churn_rate_by(df, 'internet')
     report['numeric_summary'] = numeric_summary(df)
     return report
 
