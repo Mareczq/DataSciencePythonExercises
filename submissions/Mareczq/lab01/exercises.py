@@ -1,7 +1,6 @@
 """Lab 01 – Git, GitHub, środowisko i pierwszy kontakt z Copilot Chat."""
 import re
 import unicodedata
-from collections import Counter
 
 # Polskie litery, których NFKD nie rozkłada na literę bazową + znak
 # diakrytyczny (ł/Ł). Pozostałe (ą, ć, ę, ń, ó, ś, ź, ż) obsługuje NFKD.
@@ -34,8 +33,9 @@ def word_freq(text, n=3):
     """
     if n <= 0:
         return []
-    # słowo = ciąg liter/cyfr (także polskich); interpunkcja i "_" rozdzielają
-    words = re.findall(r"[^\W_]+", text.lower())
-    counts = Counter(words)
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
-    return ranked[:n]
+
+    counts = {}
+    for word in re.findall(r"[^\W_]+", text.lower()):
+        counts[word] = counts.get(word, 0) + 1
+
+    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:n]
