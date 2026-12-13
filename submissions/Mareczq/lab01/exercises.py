@@ -4,24 +4,19 @@ import unicodedata
 
 # Polskie litery, których NFKD nie rozkłada na literę bazową + znak
 # diakrytyczny (ł/Ł). Pozostałe (ą, ć, ę, ń, ó, ś, ź, ż) obsługuje NFKD.
-_PL_EXTRA = str.maketrans({"ł": "l", "Ł": "L"})
+_LIGATURES = str.maketrans({"ł": "l", "Ł": "L"})
+_WORD = re.compile(r"[a-z0-9]+")
 
 
 # --- część A ---
-def slugify(title):
-    """Zamień tytuł na slug: małe litery, tylko [a-z0-9], słowa łączone '-'.
-
-    Polskie znaki zamień na odpowiedniki ASCII (ł->l, ą->a ...).
-    slugify("Cześć, Świat!  2024") == "czesc-swiat-2024"
-    """
-    text = title.translate(_PL_EXTRA)
-    # NFKD rozdziela np. "ś" na "s" + znak łączący; znaki łączące wyrzucamy.
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = text.lower()
-    # każdy ciąg znaków spoza [a-z0-9] -> jeden myślnik, potem obcięcie brzegów
-    text = re.sub(r"[^a-z0-9]+", "-", text)
-    return text.strip("-")
+def slugify(title: str) -> str:
+    """Zamień tytuł na slug: małe litery, tylko [a-z0-9], słowa łączone '-'."""
+    ascii_text = (
+        unicodedata.normalize("NFKD", title.translate(_LIGATURES))
+        .encode("ascii", "ignore")
+        .decode("ascii")
+    )
+    return "-".join(_WORD.findall(ascii_text.lower()))
 
 
 # --- część B ---
