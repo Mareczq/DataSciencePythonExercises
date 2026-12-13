@@ -23,6 +23,15 @@ def missing_by_column(df: pd.DataFrame) -> dict:
     return {col: int(n) for col, n in missing.items() if n > 0}
 
 
+def most_missing_column(df: pd.DataFrame):
+    """Kolumna z największą liczbą braków danych: (nazwa, liczba) albo None, gdy braków nie ma."""
+    missing = missing_by_column(df)
+    if not missing:
+        return None
+    name = max(missing, key=missing.get)
+    return name, missing[name]
+
+
 def churn_rate_by(df: pd.DataFrame, column: str, target: str = 'churned') -> dict:
     """Odsetek churnu (0-1) w grupach wyznaczonych przez `column`."""
     if column not in df.columns or target not in df.columns:
@@ -39,6 +48,7 @@ def numeric_summary(df: pd.DataFrame) -> dict:
 def extended_report(df: pd.DataFrame, target: str = 'churned') -> dict:
     report = basic_report(df, target)
     report['missing_by_column'] = missing_by_column(df)
+    report['most_missing_column'] = most_missing_column(df)
     if target in df.columns:
         report['churn_rate'] = round(float(df[target].mean()), 3)
         report['churn_rate_by_contract'] = churn_rate_by(df, 'contract', target)
