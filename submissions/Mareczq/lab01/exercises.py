@@ -33,9 +33,14 @@ def word_freq(text, n=3):
     """
     if n <= 0:
         return []
-
+    cleaned = ""
+    for ch in text.lower():
+        if ch.isalnum():
+            cleaned += ch
+        else:
+            cleaned += " "
     counts = {}
-    for word in re.findall(r"[^\W_]+", text.lower()):
+    for word in cleaned.split():
         counts[word] = counts.get(word, 0) + 1
-
-    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:n]
+    items = sorted(counts.items(), key=lambda p: (-p[1], p[0]))
+    return items[:n]
